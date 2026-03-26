@@ -1,0 +1,142 @@
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
+import { LayoutDashboard, Cpu, Users, Package, ScrollText, LogOut, Wifi, WifiOff, Activity } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import useUserStore from '../stores/userStore'
+import useWsStore from '../stores/wsStore'
+import useWebSocket from '../hooks/useWebSocket'
+
+const navItems = [
+  { path: '/', label: '设备总览', icon: Cpu },
+]
+
+const adminItems = [
+  { path: '/admin/products', label: '产品管理', icon: Package },
+  { path: '/admin/devices', label: '设备管理', icon: LayoutDashboard },
+  { path: '/admin/users', label: '用户管理', icon: Users },
+  { path: '/admin/logs', label: '系统日志', icon: ScrollText },
+]
+
+export default function Layout() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { user, logout } = useUserStore()
+  const connected = useWsStore((s) => s.connected)
+  useWebSocket()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
+
+  const isAdmin = user?.role === 'admin'
+
+  return (
+    <div className="flex h-screen bg-cyber-bg bg-cyber-grid bg-grid-40">
+      {/* Sidebar */}
+      <aside className="w-60 flex flex-col border-r border-cyber-border bg-cyber-surface/80 backdrop-blur-xl">
+        {/* Logo */}
+        <div className="h-16 flex items-center px-5 border-b border-cyber-border">
+          <div className="w-8 h-8 rounded-lg bg-cyber-cyan/10 border border-cyber-cyan/20 flex items-center justify-center mr-3">
+            <Activity className="w-4 h-4 text-cyber-cyan" />
+          </div>
+          <div>
+            <span className="text-sm font-bold text-cyber-text tracking-wide">IOT</span>
+            <span className="text-sm font-light text-cyber-cyan ml-1">Platform</span>
+          </div>
+        </div>
+
+        {/* Nav */}
+        <nav className="flex-1 py-5 overflow-y-auto">
+          <div className="px-5 mb-3 text-[10px] font-semibold text-cyber-muted uppercase tracking-widest">监控</div>
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const active = location.pathname === item.path
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex items-center mx-3 px-3 py-2.5 rounded-lg text-sm mb-0.5 transition-all duration-200 ${
+                  active
+                    ? 'bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/20 shadow-glow-cyan'
+                    : 'text-cyber-muted hover:text-cyber-text hover:bg-white/[0.03] border border-transparent'
+                }`}
+              >
+                <Icon className="w-4 h-4 mr-3" />
+                {item.label}
+              </Link>
+            )
+          })}
+
+          {isAdmin && (
+            <>
+              <div className="px-5 mt-7 mb-3 text-[10px] font-semibold text-cyber-muted uppercase tracking-widest">管理</div>
+              {adminItems.map((item) => {
+                const Icon = item.icon
+                const active = location.pathname === item.path
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={`flex items-center mx-3 px-3 py-2.5 rounded-lg text-sm mb-0.5 transition-all duration-200 ${
+                      active
+                        ? 'bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/20 shadow-glow-cyan'
+                        : 'text-cyber-muted hover:text-cyber-text hover:bg-white/[0.03] border border-transparent'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 mr-3" />
+                    {item.label}
+                  </Link>
+                )
+              })}
+            </>
+          )}
+        </nav>
+
+        {/* Footer */}
+        <div className="border-t border-cyber-border p-4">
+          <div className="flex items-center mb-3">
+            {connected ? (
+              <div className="flex items-center">
+                <span className="relative flex h-2 w-2 mr-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyber-green opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-cyber-green"></span>
+                </span>
+                <span className="text-xs text-cyber-green">实时连接</span>
+              </div>
+            ) : (
+              <div className="flex items-center">
+                <WifiOff className="w-3 h-3 mr-1.5 text-cyber-dim" />
+                <span className="text-xs text-cyber-dim">未连接</span>
+              </div>
+            )}
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-sm font-medium text-cyber-text">{user?.username}</div>
+              <div className="text-[11px] text-cyber-muted">{user?.role === 'admin' ? '管理员' : '用户'}</div>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="p-2 rounded-lg border border-transparent hover:border-cyber-red/30 text-cyber-dim hover:text-cyber-red transition-all duration-200"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-auto">
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: 'easeOut' }}
+          className="p-6"
+        >
+          <Outlet />
+        </motion.div>
+      </main>
+    </div>
+  )
+}
