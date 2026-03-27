@@ -1,0 +1,61 @@
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE}
+    container_name: iot-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+
+  backend:
+    image: ${BACKEND_IMAGE}
+    container_name: iot-backend
+    restart: always
+    env_file:
+      - ${BACKEND_ENV_FILE:-./deploy/backend.env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      emqx:
+        condition: service_started
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+
+  postgres:
+    image: postgres:14
+    container_name: iot-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+    volumes:
+      - ${POSTGRES_DATA_DIR:-./deploy/data/postgres}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-app}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    container_name: iot-redis
+    restart: always
+    command: redis-server --appendonly yes
+    volumes:
+      - ${REDIS_DATA_DIR:-./deploy/data/redis}:/data
+
+  emqx:
+    image: emqx/emqx:5
+    container_name: iot-emqx
+    restart: always
+    ports:
+      - "${EMQX_MQTT_PORT:-1883}:1883"
+      - "${EMQX_DASHBOARD_PORT:-18083}:18083"
+    volumes:
+      - ${EMQX_DATA_DIR:-./deploy/data/emqx/data}:/opt/emqx/data
+      - ${EMQX_LOG_DIR:-./deploy/data/emqx/log}:/opt/emqx/log
+      - ${EMQX_ETC_DIR:-./deploy/data/emqx/etc}:/opt/emqx/etc
