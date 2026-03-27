@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Activity, Lock, User, Mail } from 'lucide-react'
+import { Activity, Lock, User } from 'lucide-react'
 import { motion } from 'framer-motion'
 import useUserStore from '../stores/userStore'
 
@@ -63,30 +63,19 @@ function ParticleBackground() {
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { login, register, loading } = useUserStore()
-  const [isRegister, setIsRegister] = useState(false)
-  const [form, setForm] = useState({ username: '', email: '', password: '' })
+  const { login, loading } = useUserStore()
+  const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
 
-    if (isRegister) {
-      const res = await register(form.username, form.email, form.password)
-      if (res.success) {
-        setIsRegister(false)
-        setError('')
-      } else {
-        setError(res.error)
-      }
+    const res = await login(form.username, form.password)
+    if (res.success) {
+      navigate('/')
     } else {
-      const res = await login(form.username, form.password)
-      if (res.success) {
-        navigate('/')
-      } else {
-        setError(res.error)
-      }
+      setError(res.error)
     }
   }
 
@@ -139,23 +128,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {isRegister && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-                <label className="block text-xs font-medium text-cyber-muted mb-1.5 uppercase tracking-wider">邮箱</label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-cyber-dim" />
-                  <input
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="cyber-input pl-10"
-                    placeholder="请输入邮箱"
-                    required
-                  />
-                </div>
-              </motion.div>
-            )}
-
             <div>
               <label className="block text-xs font-medium text-cyber-muted mb-1.5 uppercase tracking-wider">密码</label>
               <div className="relative">
@@ -180,17 +152,12 @@ export default function LoginPage() {
                 <span className="flex items-center justify-center">
                   <span className="cyber-spinner w-4 h-4 mr-2" /> 处理中
                 </span>
-              ) : isRegister ? '注 册' : '登 录'}
+              ) : '登 录'}
             </button>
           </form>
 
-          <div className="mt-6 text-center">
-            <button
-              onClick={() => { setIsRegister(!isRegister); setError('') }}
-              className="text-xs text-cyber-muted hover:text-cyber-cyan transition-colors duration-200"
-            >
-              {isRegister ? '已有账号？去登录' : '没有账号？去注册'}
-            </button>
+          <div className="mt-6 text-center text-xs text-cyber-muted">
+            普通用户由管理员在用户管理中统一创建与分配设备
           </div>
 
           {/* Decorative bottom line */}

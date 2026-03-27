@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { Cpu, Wifi, WifiOff, ChevronRight, Zap } from 'lucide-react'
 import { motion } from 'framer-motion'
 import useDeviceStore from '../stores/deviceStore'
-import useDataStore from '../stores/dataStore'
 
 const cardVariants = {
   hidden: { opacity: 0, y: 16 },
@@ -16,7 +15,6 @@ const cardVariants = {
 export default function DeviceListPage() {
   const navigate = useNavigate()
   const { devices, fetchDevices, loading } = useDeviceStore()
-  const realtimeData = useDataStore((s) => s.realtimeData)
 
   useEffect(() => {
     fetchDevices()
@@ -27,12 +25,12 @@ export default function DeviceListPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-cyber-text tracking-wide">设备总览</h1>
-          <p className="text-sm text-cyber-muted mt-1">实时监控与管理所有设备</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-cyber-text tracking-wide">设备总览</h1>
+          <p className="text-xs sm:text-sm text-cyber-muted mt-1">实时监控与管理你的设备</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 self-start sm:self-auto">
           <div className="glass-card-static px-4 py-2 flex items-center gap-2">
             <Zap className="w-3.5 h-3.5 text-cyber-green" />
             <span className="text-xs text-cyber-muted">在线</span>
@@ -56,7 +54,6 @@ export default function DeviceListPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {devices.map((device, i) => {
             const isOnline = device.status === 'online'
-            const shadow = { ...device.shadow, ...realtimeData[device.device_id] }
 
             return (
               <motion.div
@@ -66,15 +63,15 @@ export default function DeviceListPage() {
                 animate="visible"
                 variants={cardVariants}
                 onClick={() => navigate(`/devices/${device.device_id}`)}
-                className="glass-card p-5 cursor-pointer group relative overflow-hidden"
+                className="glass-card p-4 sm:p-5 cursor-pointer group relative overflow-hidden"
               >
                 {/* Top glow line for online devices */}
                 {isOnline && (
                   <div className="absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-cyber-cyan/40 to-transparent" />
                 )}
 
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center">
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="flex items-center min-w-0">
                     <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${
                       isOnline
                         ? 'bg-cyber-cyan/10 border-cyber-cyan/20 shadow-glow-cyan'
@@ -82,15 +79,15 @@ export default function DeviceListPage() {
                     }`}>
                       <Cpu className={`w-5 h-5 ${isOnline ? 'text-cyber-cyan' : 'text-cyber-dim'}`} />
                     </div>
-                    <div className="ml-3">
-                      <h3 className="font-semibold text-cyber-text text-sm">{device.name}</h3>
-                      <p className="text-[11px] text-cyber-dim mt-0.5 font-mono">{device.device_id}</p>
+                    <div className="ml-3 min-w-0">
+                      <h3 className="font-semibold text-cyber-text text-sm truncate">{device.name}</h3>
+                      <p className="text-[11px] text-cyber-dim mt-0.5 font-mono break-all">{device.device_id}</p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-cyber-dim group-hover:text-cyber-cyan transition-colors duration-200" />
+                  <ChevronRight className="w-4 h-4 shrink-0 text-cyber-dim group-hover:text-cyber-cyan transition-colors duration-200" />
                 </div>
 
-                <div className="flex items-center mb-3">
+                <div className="flex items-center">
                   {isOnline ? (
                     <span className="badge-online">
                       <Wifi className="w-3 h-3 mr-1" /> 在线
@@ -101,19 +98,6 @@ export default function DeviceListPage() {
                     </span>
                   )}
                 </div>
-
-                {Object.keys(shadow).length > 0 && (
-                  <div className="border-t border-cyber-border/50 pt-3 space-y-1.5">
-                    {Object.entries(shadow).slice(0, 3).map(([key, value]) => (
-                      <div key={key} className="flex justify-between text-xs">
-                        <span className="text-cyber-muted">{key}</span>
-                        <span className="data-value text-sm font-medium">
-                          {typeof value === 'boolean' ? (value ? 'ON' : 'OFF') : String(value)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </motion.div>
             )
           })}

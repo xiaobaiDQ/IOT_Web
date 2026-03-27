@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 from typing import List, Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.models import DeviceData
 
 
@@ -49,7 +49,7 @@ async def get_chart_data(
         value = r.data.get(key)
         if value is not None:
             points.append({
-                "timestamp": r.created_at.isoformat(),
+                "timestamp": r.created_at.replace(tzinfo=timezone.utc).isoformat(),
                 "value": value,
             })
     return points

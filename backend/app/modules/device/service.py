@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from typing import List, Optional
 from uuid import UUID
-from datetime import datetime
+from datetime import datetime, timedelta
 from app.models import Device, DeviceGroup, DeviceStatus
 
 
@@ -52,6 +52,32 @@ async def get_device_by_id(db: AsyncSession, id: UUID) -> Optional[Device]:
     return result.scalar_one_or_none()
 
 
+async def get_devices_by_ids(db: AsyncSession, device_ids: List[UUID]) -> List[Device]:
+    if not device_ids:
+        return []
+    result = await db.execute(
+        select(Device)
+        .where(Device.id.in_(device_ids))
+        .options(selectinload(Device.product), selectinload(Device.owner))
+    )
+    return list(result.scalars().all())
+
+
+async def assign_devices_to_owner(db: AsyncSession, owner_id: UUID, device_ids: List[UUID]) -> List[Device]:
+    devices = await get_devices_by_ids(db, device_ids)
+    for device in devices:
+        device.owner_id = owner_id
+    await db.flush()
+    return devices
+
+
+async def user_can_access_device(db: AsyncSession, user, device_id: str) -> bool:
+    if user.role.value == "admin":
+        return True
+    device = await get_device_by_device_id(db, device_id)
+    return bool(device and device.owner_id == user.id)
+
+
 async def update_device(db: AsyncSession, device_id: str, data: dict) -> Optional[Device]:
     device = await get_device_by_device_id(db, device_id)
     if not device:
@@ -74,10 +100,36 @@ async def update_device_status(db: AsyncSession, device_id: str, status: DeviceS
     return device
 
 
+async def mark_stale_devices_offline(db: AsyncSession, timeout_seconds: int) -> List[str]:
+    threshold = datetime.utcnow() - timedelta(seconds=timeout_seconds)
+    result = await db.execute(
+        select(Device).where(
+            Device.status == DeviceStatus.online,
+            Device.last_online.is_not(None),
+            Device.last_online < threshold,
+        )
+    )
+    devices = list(result.scalars().all())
+    for device in devices:
+        device.status = DeviceStatus.offline
+        device.shadow = {}
+    if devices:
+        await db.flush()
+    return [device.device_id for device in devices]
+
+
+async def clear_device_shadow(db: AsyncSession, device_id: str):
+    device = await get_device_by_device_id(db, device_id)
+    if device:
+        device.shadow = {}
+        await db.flush()
+    return device
+
+
 async def update_device_shadow(db: AsyncSession, device_id: str, shadow_data: dict):
     device = await get_device_by_device_id(db, device_id)
     if device:
-        current_shadow = device.shadow or {}
+        current_shadow = {**(device.shadow or {})}
         current_shadow.update(shadow_data)
         device.shadow = current_shadow
         await db.flush()

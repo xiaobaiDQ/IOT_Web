@@ -20,6 +20,8 @@ async def send_command(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if not await device_service.user_can_access_device(db, current_user, payload.device_id):
+        raise HTTPException(status_code=403, detail="Access denied")
     device = await device_service.get_device_by_device_id(db, payload.device_id)
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")
@@ -47,6 +49,8 @@ async def send_command(
 async def get_commands(
     device_id: str,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
+    if not await device_service.user_can_access_device(db, current_user, device_id):
+        raise HTTPException(status_code=403, detail="Access denied")
     return await command_service.get_commands_by_device(db, device_id)

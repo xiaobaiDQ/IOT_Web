@@ -12,7 +12,7 @@ from app.modules.data.router import router as data_router
 from app.modules.command.router import router as command_router
 from app.modules.log.router import router as log_router
 from app.modules.ws.router import router as ws_router
-from app.modules.mqtt.client import start_mqtt_client, stop_mqtt_client
+from app.modules.mqtt.client import start_mqtt_client, stop_mqtt_client, monitor_device_heartbeats
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -25,11 +25,19 @@ async def lifespan(app: FastAPI):
     logger.info("Database initialized")
 
     loop = asyncio.get_running_loop()
+    heartbeat_stop_event = asyncio.Event()
+    heartbeat_task = asyncio.create_task(monitor_device_heartbeats(heartbeat_stop_event))
     start_mqtt_client(loop)
     logger.info("MQTT client started")
 
     yield
 
+    heartbeat_stop_event.set()
+    heartbeat_task.cancel()
+    try:
+        await heartbeat_task
+    except asyncio.CancelledError:
+        pass
     stop_mqtt_client()
     logger.info("IoT Platform shutdown complete")
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react'
 import useWsStore from '../stores/wsStore'
 import useDataStore from '../stores/dataStore'
+import useDeviceStore from '../stores/deviceStore'
 
 const RECONNECT_INTERVAL = 3000
 const MAX_RECONNECT_ATTEMPTS = 10
@@ -9,8 +10,17 @@ export default function useWebSocket() {
   const wsRef = useRef(null)
   const reconnectCount = useRef(0)
   const reconnectTimer = useRef(null)
+  const pendingDeviceRef = useRef(null)
   const { setConnected, setSubscribedDevice } = useWsStore()
   const { updateRealtimeData } = useDataStore()
+  const { updateDeviceStatusRealtime } = useDeviceStore()
+
+  const sendSubscription = useCallback((deviceId) => {
+    if (!deviceId || wsRef.current?.readyState !== WebSocket.OPEN) return false
+    wsRef.current.send(JSON.stringify({ action: 'unsubscribe_all' }))
+    wsRef.current.send(JSON.stringify({ action: 'subscribe', device_id: deviceId }))
+    return true
+  }, [])
 
   const connect = useCallback(() => {
     const token = localStorage.getItem('token')
@@ -27,6 +37,11 @@ export default function useWebSocket() {
       ws.onopen = () => {
         setConnected(true)
         reconnectCount.current = 0
+
+        const subscribedDevice = pendingDeviceRef.current || useWsStore.getState().subscribedDevice
+        if (subscribedDevice) {
+          sendSubscription(subscribedDevice)
+        }
       }
 
       ws.onmessage = (event) => {
@@ -34,6 +49,8 @@ export default function useWebSocket() {
           const msg = JSON.parse(event.data)
           if (msg.type === 'data' && msg.device_id) {
             updateRealtimeData(msg.device_id, msg.data)
+          } else if (msg.type === 'status' && msg.device_id) {
+            updateDeviceStatusRealtime(msg.device_id, msg.status)
           }
         } catch {}
       }
@@ -53,7 +70,7 @@ export default function useWebSocket() {
         ws.close()
       }
     } catch {}
-  }, [setConnected, updateRealtimeData])
+  }, [sendSubscription, setConnected, updateDeviceStatusRealtime, updateRealtimeData])
 
   const disconnect = useCallback(() => {
     if (reconnectTimer.current) {
@@ -67,16 +84,17 @@ export default function useWebSocket() {
   }, [setConnected])
 
   const subscribe = useCallback((deviceId) => {
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ action: 'unsubscribe_all' }))
-      wsRef.current.send(JSON.stringify({ action: 'subscribe', device_id: deviceId }))
-      setSubscribedDevice(deviceId)
-    }
-  }, [setSubscribedDevice])
+    pendingDeviceRef.current = deviceId
+    setSubscribedDevice(deviceId)
+    sendSubscription(deviceId)
+  }, [sendSubscription, setSubscribedDevice])
 
   const unsubscribe = useCallback((deviceId) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ action: 'unsubscribe', device_id: deviceId }))
+    }
+    if (pendingDeviceRef.current === deviceId) {
+      pendingDeviceRef.current = null
     }
   }, [])
 

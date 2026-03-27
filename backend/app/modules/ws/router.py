@@ -4,6 +4,10 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
 from jose import JWTError, jwt
 from app.config import get_settings
 from app.modules.ws.manager import ws_manager
+from app.database import async_session
+from app.modules.auth.service import get_user_by_id
+from app.modules.device import service as device_service
+from uuid import UUID
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -41,6 +45,11 @@ async def websocket_endpoint(websocket: WebSocket, token: str = Query(None)):
             device_id = msg.get("device_id")
 
             if action == "subscribe" and device_id:
+                async with async_session() as db:
+                    user = await get_user_by_id(db, UUID(user_id))
+                    if not user or not await device_service.user_can_access_device(db, user, device_id):
+                        await websocket.send_json({"type": "error", "detail": "Access denied", "device_id": device_id})
+                        continue
                 await ws_manager.subscribe(websocket, device_id)
                 await websocket.send_json({"type": "subscribed", "device_id": device_id})
 

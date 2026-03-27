@@ -31,28 +31,45 @@ async def _handle_device_data(device_id: str, product_key: str, data: dict):
     """Handle incoming device data: save to DB, update shadow, push via WebSocket."""
     from app.database import async_session
     from app.modules.data.service import save_device_data
-    from app.modules.device.service import update_device_shadow
+    from app.modules.device.service import update_device_shadow, update_device_status, clear_device_shadow
     from app.modules.log.service import add_log
     from app.modules.ws.manager import ws_manager
+    from app.models import DeviceStatus
 
     async with async_session() as db:
         try:
             payload_data = data.get("data", {})
+            state_value = payload_data.get("state", payload_data.get("status"))
+            normalized_status = str(state_value).lower() if state_value is not None else "online"
+            device_status = DeviceStatus.online if normalized_status != "offline" else DeviceStatus.offline
+            sensor_data = {
+                key: value
+                for key, value in payload_data.items()
+                if key not in ("state", "status")
+            }
 
-            await save_device_data(db, device_id, payload_data)
-            await update_device_shadow(db, device_id, payload_data)
+            await update_device_status(db, device_id, device_status)
+            if device_status == DeviceStatus.offline:
+                await clear_device_shadow(db, device_id)
+            elif sensor_data:
+                await save_device_data(db, device_id, sensor_data)
+                await update_device_shadow(db, device_id, sensor_data)
+
             await add_log(db, "data", device_id, None, {
                 "action": "data_received",
-                "data": payload_data,
+                "data": sensor_data,
+                "state": device_status.value,
             })
             await db.commit()
 
-            await ws_manager.broadcast_to_device(device_id, {
-                "type": "data",
-                "device_id": device_id,
-                "data": payload_data,
-                "timestamp": data.get("timestamp"),
-            })
+            if sensor_data:
+                await ws_manager.broadcast_to_device(device_id, {
+                    "type": "data",
+                    "device_id": device_id,
+                    "data": sensor_data,
+                    "timestamp": data.get("timestamp"),
+                })
+            await ws_manager.broadcast_status(device_id, device_status.value)
 
         except Exception as e:
             await db.rollback()
@@ -123,8 +140,7 @@ def _on_connect(client, userdata, flags, rc):
     if rc == 0:
         logger.info("MQTT connected successfully")
         client.subscribe("iot/+/+/up", qos=1)
-        client.subscribe("iot/+/+/status", qos=1)
-        logger.info("Subscribed to iot/+/+/up and iot/+/+/status")
+        logger.info("Subscribed to iot/+/+/up")
     else:
         logger.error(f"MQTT connection failed with code {rc}")
 
@@ -163,6 +179,34 @@ def _on_message(client, userdata, msg):
         logger.error(f"Invalid JSON payload on topic {msg.topic}")
     except Exception as e:
         logger.error(f"Error processing MQTT message: {e}")
+
+
+async def monitor_device_heartbeats(stop_event: asyncio.Event):
+    from app.database import async_session
+    from app.modules.device.service import mark_stale_devices_offline
+    from app.modules.ws.manager import ws_manager
+
+    while not stop_event.is_set():
+        try:
+            async with async_session() as db:
+                offline_device_ids = await mark_stale_devices_offline(
+                    db,
+                    settings.DEVICE_HEARTBEAT_TIMEOUT_SECONDS,
+                )
+                await db.commit()
+
+            for device_id in offline_device_ids:
+                await ws_manager.broadcast_status(device_id, "offline")
+        except Exception as e:
+            logger.error(f"Heartbeat monitor error: {e}")
+
+        try:
+            await asyncio.wait_for(
+                stop_event.wait(),
+                timeout=settings.DEVICE_HEARTBEAT_CHECK_INTERVAL_SECONDS,
+            )
+        except asyncio.TimeoutError:
+            continue
 
 
 def start_mqtt_client(loop: asyncio.AbstractEventLoop):

@@ -59,6 +59,18 @@ const useDeviceStore = create((set, get) => ({
     } catch {}
   },
 
+  updateDeviceStatusRealtime: (deviceId, status) => {
+    set((state) => ({
+      devices: state.devices.map((device) =>
+        device.device_id === deviceId ? { ...device, status } : device
+      ),
+      currentDevice:
+        state.currentDevice?.device_id === deviceId
+          ? { ...state.currentDevice, status }
+          : state.currentDevice,
+    }))
+  },
+
   clearCurrent: () => set({ currentDevice: null }),
 }))
 

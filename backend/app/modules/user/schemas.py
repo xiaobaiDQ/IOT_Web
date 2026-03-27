@@ -1,7 +1,14 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List
 from uuid import UUID
 from datetime import datetime
+
+
+class UserCreateByAdmin(BaseModel):
+    username: str
+    email: str
+    password: str
+    device_ids: List[UUID] = []
 
 
 class UserUpdate(BaseModel):

@@ -22,6 +22,14 @@ const useDataStore = create((set, get) => ({
     }))
   },
 
+  clearRealtimeData: (deviceId) => {
+    set((state) => {
+      const nextRealtimeData = { ...state.realtimeData }
+      delete nextRealtimeData[deviceId]
+      return { realtimeData: nextRealtimeData }
+    })
+  },
+
   fetchHistory: async (deviceId, limit = 100) => {
     try {
       const res = await dataAPI.getHistory(deviceId, limit)

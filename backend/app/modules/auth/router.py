@@ -12,8 +12,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 @router.post("/register", response_model=UserResponse)
 async def register(payload: UserRegister, db: AsyncSession = Depends(get_db)):
-    user = await register_user(db, payload.username, payload.email, payload.password)
-    return user
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Self-service registration is disabled")
 
 
 @router.post("/login", response_model=Token)

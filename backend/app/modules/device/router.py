@@ -37,8 +37,10 @@ async def list_devices(
 async def get_device(
     device_id: str,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
+    if not await service.user_can_access_device(db, current_user, device_id):
+        raise HTTPException(status_code=403, detail="Access denied")
     device = await service.get_device_by_device_id(db, device_id)
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")
@@ -58,8 +60,10 @@ async def update_device(
     device_id: str,
     payload: DeviceUpdate,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
+    if not await service.user_can_access_device(db, current_user, device_id):
+        raise HTTPException(status_code=403, detail="Access denied")
     device = await service.update_device(db, device_id, payload.model_dump(exclude_unset=True))
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")

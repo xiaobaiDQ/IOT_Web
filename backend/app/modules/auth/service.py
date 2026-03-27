@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 from typing import Optional
 from uuid import UUID
+import bcrypt
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from fastapi import Depends, HTTPException, status
@@ -13,16 +13,18 @@ from app.models import User, UserRole
 from app.modules.auth.schemas import TokenData
 
 settings = get_settings()
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+    except ValueError:
+        return False
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
@@ -34,6 +36,11 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 
 async def get_user_by_username(db: AsyncSession, username: str) -> Optional[User]:
     result = await db.execute(select(User).where(User.username == username))
+    return result.scalar_one_or_none()
+
+
+async def get_user_by_email(db: AsyncSession, email: str) -> Optional[User]:
+    result = await db.execute(select(User).where(User.email == email))
     return result.scalar_one_or_none()
 
 
@@ -53,6 +60,9 @@ async def register_user(db: AsyncSession, username: str, email: str, password: s
     existing = await get_user_by_username(db, username)
     if existing:
         raise HTTPException(status_code=400, detail="Username already exists")
+    existing_email = await get_user_by_email(db, email)
+    if existing_email:
+        raise HTTPException(status_code=400, detail="Email already exists")
     user = User(
         username=username,
         email=email,
