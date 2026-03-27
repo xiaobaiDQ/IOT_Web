@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy import text
 from sqlalchemy.orm import DeclarativeBase
 from app.config import get_settings
 
@@ -10,6 +11,9 @@ async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit
 
 class Base(DeclarativeBase):
     pass
+
+
+DEFAULT_ADMIN_PASSWORD_HASH = "$2b$12$tA0Y5q8q7GlKeiv9JJfzP.nBFbhCBxLwy3jE42RqiX7bdNL8zvvau"
 
 
 async def get_db() -> AsyncSession:
@@ -27,3 +31,19 @@ async def get_db() -> AsyncSession:
 async def init_db():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.execute(
+            text(
+                """
+                INSERT INTO users (username, email, hashed_password, role, is_active)
+                VALUES (:username, :email, :hashed_password, :role, :is_active)
+                ON CONFLICT (username) DO NOTHING
+                """
+            ),
+            {
+                "username": "admin",
+                "email": "admin@iot.com",
+                "hashed_password": DEFAULT_ADMIN_PASSWORD_HASH,
+                "role": "admin",
+                "is_active": True,
+            },
+        )

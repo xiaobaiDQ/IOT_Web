@@ -95,5 +95,5 @@ CREATE INDEX idx_logs_created_at ON logs(created_at);
 -- Insert default admin user (password: admin123)
 -- bcrypt hash for 'admin123'
 INSERT INTO users (username, email, hashed_password, role)
-VALUES ('admin', 'admin@iot.com', '$2b$12$LJ3m4ys3uz0b6eTWMHIHMuYPfl6d2.kYLGggGpbEycSuAS0NJGyLq', 'admin')
+VALUES ('admin', 'admin@iot.com', '$2b$12$tA0Y5q8q7GlKeiv9JJfzP.nBFbhCBxLwy3jE42RqiX7bdNL8zvvau', 'admin')
 ON CONFLICT (username) DO NOTHING;

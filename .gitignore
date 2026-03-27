@@ -12,6 +12,7 @@ backend/**/__pycache__/
 # Environment
 .env
 backend/.env
+deploy/backend.env
 
 # IDE
 .vscode/

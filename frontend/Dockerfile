@@ -1,9 +1,15 @@
 FROM node:20-alpine AS build
 
+ARG NPM_REGISTRY=https://registry.npmjs.org/
+
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm config set registry "$NPM_REGISTRY" \
+    && npm config set fetch-retries 5 \
+    && npm config set fetch-retry-maxtimeout 120000 \
+    && npm config set fetch-timeout 120000 \
+    && npm ci
 
 COPY . .
 RUN npm run build
