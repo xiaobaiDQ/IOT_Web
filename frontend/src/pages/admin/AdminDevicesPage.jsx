@@ -31,16 +31,16 @@ function DeviceFormModal({ products, onClose, onSaved }) {
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="glass-card w-full max-w-md shadow-glow-cyan-lg"
+        className="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto shadow-glow-cyan-lg"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-cyber-border">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-cyber-border">
           <h2 className="text-lg font-bold text-cyber-text">添加设备</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg border border-transparent hover:border-cyber-cyan/20 text-cyber-dim hover:text-cyber-cyan transition-all">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           {error && (
             <div className="p-3 rounded-lg border border-cyber-red/30 bg-cyber-red/10 text-sm text-cyber-red">{error}</div>
           )}
@@ -64,9 +64,9 @@ function DeviceFormModal({ products, onClose, onSaved }) {
             </select>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="cyber-btn text-xs px-4 py-2">取消</button>
-            <button type="submit" disabled={saving} className="cyber-btn-solid text-xs px-4 py-2 flex items-center">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
+            <button type="button" onClick={onClose} className="cyber-btn text-xs px-4 py-2 w-full sm:w-auto">取消</button>
+            <button type="submit" disabled={saving} className="cyber-btn-solid text-xs px-4 py-2 flex items-center justify-center w-full sm:w-auto">
               <Save className="w-3.5 h-3.5 mr-1.5" />
               {saving ? '创建中...' : '创建'}
             </button>
@@ -110,15 +110,15 @@ export default function AdminDevicesPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-cyber-text tracking-wide">设备管理</h1>
-          <p className="text-sm text-cyber-muted mt-1">查看和管理所有设备</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-cyber-text tracking-wide">设备管理</h1>
+          <p className="text-xs sm:text-sm text-cyber-muted mt-1">查看和管理所有设备</p>
         </div>
         <button
           onClick={() => setShowModal(true)}
           disabled={products.length === 0}
-          className="cyber-btn-solid flex items-center text-sm disabled:opacity-40"
+          className="cyber-btn-solid flex items-center justify-center text-sm disabled:opacity-40 w-full sm:w-auto"
         >
           <Plus className="w-4 h-4 mr-1.5" /> 添加设备
         </button>
@@ -141,52 +141,54 @@ export default function AdminDevicesPage() {
             <p className="text-cyber-muted">暂无设备</p>
           </div>
         ) : (
-          <table className="cyber-table">
-            <thead>
-              <tr>
-                <th>设备名称</th>
-                <th>设备ID</th>
-                <th>产品</th>
-                <th>状态</th>
-                <th className="text-right">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {devices.map((device) => (
-                <tr key={device.device_id}>
-                  <td className="font-medium text-cyber-text">
-                    <div className="flex items-center">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center mr-3 border ${
-                        device.status === 'online'
-                          ? 'bg-cyber-cyan/10 border-cyber-cyan/20'
-                          : 'bg-white/[0.03] border-cyber-border'
-                      }`}>
-                        <Cpu className={`w-4 h-4 ${device.status === 'online' ? 'text-cyber-cyan' : 'text-cyber-dim'}`} />
-                      </div>
-                      {device.name}
-                    </div>
-                  </td>
-                  <td className="text-cyber-dim font-mono text-xs">{device.device_id}</td>
-                  <td className="text-cyber-muted">{getProductName(device.product_id)}</td>
-                  <td>
-                    {device.status === 'online' ? (
-                      <span className="badge-online"><Wifi className="w-3 h-3 mr-1" /> 在线</span>
-                    ) : (
-                      <span className="badge-offline"><WifiOff className="w-3 h-3 mr-1" /> 离线</span>
-                    )}
-                  </td>
-                  <td className="text-right">
-                    <button
-                      onClick={() => handleDelete(device)}
-                      className="p-1.5 rounded-lg border border-transparent hover:border-cyber-red/30 text-cyber-dim hover:text-cyber-red transition-all duration-200"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="cyber-table min-w-[720px]">
+              <thead>
+                <tr>
+                  <th>设备名称</th>
+                  <th>设备ID</th>
+                  <th>产品</th>
+                  <th>状态</th>
+                  <th className="text-right">操作</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {devices.map((device) => (
+                  <tr key={device.device_id}>
+                    <td className="font-medium text-cyber-text">
+                      <div className="flex items-center">
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center mr-3 border ${
+                          device.status === 'online'
+                            ? 'bg-cyber-cyan/10 border-cyber-cyan/20'
+                            : 'bg-white/[0.03] border-cyber-border'
+                        }`}>
+                          <Cpu className={`w-4 h-4 ${device.status === 'online' ? 'text-cyber-cyan' : 'text-cyber-dim'}`} />
+                        </div>
+                        {device.name}
+                      </div>
+                    </td>
+                    <td className="text-cyber-dim font-mono text-xs">{device.device_id}</td>
+                    <td className="text-cyber-muted">{getProductName(device.product_id)}</td>
+                    <td>
+                      {device.status === 'online' ? (
+                        <span className="badge-online"><Wifi className="w-3 h-3 mr-1" /> 在线</span>
+                      ) : (
+                        <span className="badge-offline"><WifiOff className="w-3 h-3 mr-1" /> 离线</span>
+                      )}
+                    </td>
+                    <td className="text-right">
+                      <button
+                        onClick={() => handleDelete(device)}
+                        className="p-1.5 rounded-lg border border-transparent hover:border-cyber-red/30 text-cyber-dim hover:text-cyber-red transition-all duration-200"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </motion.div>
 

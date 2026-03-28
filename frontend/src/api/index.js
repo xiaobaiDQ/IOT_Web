@@ -88,4 +88,12 @@ export const logAPI = {
   list: (params) => api.get('/logs/', { params }),
 }
 
+// Alarms
+export const alarmAPI = {
+  getRules: (deviceId) => api.get(`/alarm/rules/${deviceId}`),
+  saveRule: (data) => api.post('/alarm/rules', data),
+  getLogs: (params) => api.get('/alarm/logs', { params }),
+  testAlarm: (data) => api.post('/alarm/test', data),
+}
+
 export default api

@@ -89,39 +89,41 @@ export default function AdminLogsPage() {
             <p className="text-cyber-muted">暂无日志记录</p>
           </div>
         ) : (
-          <table className="cyber-table">
-            <thead>
-              <tr>
-                <th className="w-44">时间</th>
-                <th className="w-24">类型</th>
-                <th className="w-36">设备ID</th>
-                <th>内容</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logs.map((log) => {
-                const typeInfo = LOG_TYPE_MAP[log.log_type] || { label: log.log_type, color: 'bg-white/5 text-cyber-muted border border-cyber-border' }
-                return (
-                  <tr key={log.id}>
-                    <td className="text-cyber-muted whitespace-nowrap font-mono text-xs">
-                      {dayjs(log.created_at).format('YYYY-MM-DD HH:mm:ss')}
-                    </td>
-                    <td>
-                      <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${typeInfo.color}`}>
-                        {typeInfo.label}
-                      </span>
-                    </td>
-                    <td className="text-cyber-dim font-mono text-xs">{log.device_id || '-'}</td>
-                    <td>
-                      <code className="text-xs text-cyber-cyan/70 bg-cyber-cyan/[0.05] px-2 py-1 rounded font-mono break-all">
-                        {JSON.stringify(log.content)}
-                      </code>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <div className="max-h-[calc(100vh-240px)] overflow-auto overscroll-contain">
+            <table className="cyber-table min-w-[960px]">
+              <thead className="sticky top-0 z-10 bg-cyber-surface/95 backdrop-blur">
+                <tr>
+                  <th className="w-44">时间</th>
+                  <th className="w-24">类型</th>
+                  <th className="w-36">设备ID</th>
+                  <th>内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map((log) => {
+                  const typeInfo = LOG_TYPE_MAP[log.log_type] || { label: log.log_type, color: 'bg-white/5 text-cyber-muted border border-cyber-border' }
+                  return (
+                    <tr key={log.id}>
+                      <td className="text-cyber-muted whitespace-nowrap font-mono text-xs">
+                        {dayjs(log.created_at).format('YYYY-MM-DD HH:mm:ss')}
+                      </td>
+                      <td>
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${typeInfo.color}`}>
+                          {typeInfo.label}
+                        </span>
+                      </td>
+                      <td className="text-cyber-dim font-mono text-xs">{log.device_id || '-'}</td>
+                      <td>
+                        <code className="text-xs text-cyber-cyan/70 bg-cyber-cyan/[0.05] px-2 py-1 rounded font-mono break-all">
+                          {JSON.stringify(log.content)}
+                        </code>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </motion.div>
     </div>

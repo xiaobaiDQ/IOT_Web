@@ -11,6 +11,7 @@ from app.modules.device.router import router as device_router, group_router
 from app.modules.data.router import router as data_router
 from app.modules.command.router import router as command_router
 from app.modules.log.router import router as log_router
+from app.modules.alarm.router import router as alarm_router
 from app.modules.ws.router import router as ws_router
 from app.modules.mqtt.client import start_mqtt_client, stop_mqtt_client, monitor_device_heartbeats
 
@@ -65,6 +66,7 @@ app.include_router(group_router)
 app.include_router(data_router)
 app.include_router(command_router)
 app.include_router(log_router)
+app.include_router(alarm_router)
 app.include_router(ws_router)
 
 

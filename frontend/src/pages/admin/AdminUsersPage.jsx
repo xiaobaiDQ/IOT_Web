@@ -87,12 +87,12 @@ export default function AdminUsersPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-cyber-text tracking-wide">用户管理</h1>
-          <p className="text-sm text-cyber-muted mt-1">管理平台用户与权限</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-cyber-text tracking-wide">用户管理</h1>
+          <p className="text-xs sm:text-sm text-cyber-muted mt-1">管理平台用户与权限</p>
         </div>
-        <div className="glass-card-static px-4 py-2 text-xs text-cyber-muted">
+        <div className="glass-card-static px-4 py-2 text-xs text-cyber-muted self-start sm:self-auto">
           共 <span className="text-cyber-cyan font-bold">{users.length}</span> 位用户
         </div>
       </div>
@@ -174,15 +174,15 @@ export default function AdminUsersPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between mt-4 gap-4">
-          <div className="text-xs min-h-[20px]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-4">
+          <div className="text-xs min-h-[20px] order-2 sm:order-1">
             {createError ? <span className="text-cyber-red">{createError}</span> : null}
             {!createError && createSuccess ? <span className="text-cyber-green">{createSuccess}</span> : null}
           </div>
           <button
             type="submit"
             disabled={creating}
-            className="px-4 py-2 rounded-lg border border-cyber-cyan/30 bg-cyber-cyan/10 text-cyber-cyan hover:bg-cyber-cyan/15 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="px-4 py-2 rounded-lg border border-cyber-cyan/30 bg-cyber-cyan/10 text-cyber-cyan hover:bg-cyber-cyan/15 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed w-full sm:w-auto order-1 sm:order-2"
           >
             {creating ? '创建中...' : '创建使用者'}
           </button>
@@ -195,71 +195,73 @@ export default function AdminUsersPage() {
             <div className="cyber-spinner"></div>
           </div>
         ) : (
-          <table className="cyber-table">
-            <thead>
-              <tr>
-                <th>用户名</th>
-                <th>邮箱</th>
-                <th>角色</th>
-                <th>状态</th>
-                <th className="text-right">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((user) => (
-                (() => {
-                  const isSelf = currentUser?.id === user.id
-                  return (
-                <tr key={user.id}>
-                  <td className="font-medium text-cyber-text">
-                    <div className="flex items-center">
-                      <div className="w-8 h-8 rounded-lg bg-cyber-cyan/10 border border-cyber-cyan/15 flex items-center justify-center mr-3">
-                        <Users className="w-4 h-4 text-cyber-cyan" />
-                      </div>
-                      {user.username}
-                    </div>
-                  </td>
-                  <td className="text-cyber-muted">{user.email}</td>
-                  <td>
-                    <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                      user.role === 'admin'
-                        ? 'bg-cyber-purple/10 text-cyber-purple border-cyber-purple/20'
-                        : 'bg-cyber-cyan/10 text-cyber-cyan border-cyber-cyan/20'
-                    }`}>
-                      {user.role === 'admin' ? '管理员' : '用户'}
-                    </span>
-                  </td>
-                  <td>
-                    <button onClick={() => handleToggleActive(user)} disabled={isSelf}>
-                      <span className={`cursor-pointer ${user.is_active ? 'badge-online' : 'badge-fail'}`}>
-                        {user.is_active ? '启用' : '禁用'}
-                      </span>
-                    </button>
-                  </td>
-                  <td className="text-right">
-                    <button
-                      onClick={() => handleToggleRole(user)}
-                      disabled={isSelf}
-                      className="p-1.5 rounded-lg border border-transparent hover:border-cyber-purple/30 text-cyber-dim hover:text-cyber-purple transition-all duration-200 mr-1"
-                      title={isSelf ? '不能修改自己的管理员角色' : user.role === 'admin' ? '设为用户' : '设为管理员'}
-                    >
-                      {user.role === 'admin' ? <ShieldOff className="w-4 h-4" /> : <Shield className="w-4 h-4" />}
-                    </button>
-                    <button
-                      onClick={() => handleDelete(user)}
-                      disabled={isSelf}
-                      className="p-1.5 rounded-lg border border-transparent hover:border-cyber-red/30 text-cyber-dim hover:text-cyber-red transition-all duration-200"
-                      title={isSelf ? '不能删除当前登录账号' : '删除用户'}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="cyber-table min-w-[760px]">
+              <thead>
+                <tr>
+                  <th>用户名</th>
+                  <th>邮箱</th>
+                  <th>角色</th>
+                  <th>状态</th>
+                  <th className="text-right">操作</th>
                 </tr>
-                  )
-                })()
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {users.map((user) => (
+                  (() => {
+                    const isSelf = currentUser?.id === user.id
+                    return (
+                  <tr key={user.id}>
+                    <td className="font-medium text-cyber-text">
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 rounded-lg bg-cyber-cyan/10 border border-cyber-cyan/15 flex items-center justify-center mr-3">
+                          <Users className="w-4 h-4 text-cyber-cyan" />
+                        </div>
+                        {user.username}
+                      </div>
+                    </td>
+                    <td className="text-cyber-muted">{user.email}</td>
+                    <td>
+                      <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                        user.role === 'admin'
+                          ? 'bg-cyber-purple/10 text-cyber-purple border-cyber-purple/20'
+                          : 'bg-cyber-cyan/10 text-cyber-cyan border-cyber-cyan/20'
+                      }`}>
+                        {user.role === 'admin' ? '管理员' : '用户'}
+                      </span>
+                    </td>
+                    <td>
+                      <button onClick={() => handleToggleActive(user)} disabled={isSelf}>
+                        <span className={`cursor-pointer ${user.is_active ? 'badge-online' : 'badge-fail'}`}>
+                          {user.is_active ? '启用' : '禁用'}
+                        </span>
+                      </button>
+                    </td>
+                    <td className="text-right whitespace-nowrap">
+                      <button
+                        onClick={() => handleToggleRole(user)}
+                        disabled={isSelf}
+                        className="p-1.5 rounded-lg border border-transparent hover:border-cyber-purple/30 text-cyber-dim hover:text-cyber-purple transition-all duration-200 mr-1"
+                        title={isSelf ? '不能修改自己的管理员角色' : user.role === 'admin' ? '设为用户' : '设为管理员'}
+                      >
+                        {user.role === 'admin' ? <ShieldOff className="w-4 h-4" /> : <Shield className="w-4 h-4" />}
+                      </button>
+                      <button
+                        onClick={() => handleDelete(user)}
+                        disabled={isSelf}
+                        className="p-1.5 rounded-lg border border-transparent hover:border-cyber-red/30 text-cyber-dim hover:text-cyber-red transition-all duration-200"
+                        title={isSelf ? '不能删除当前登录账号' : '删除用户'}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                    )
+                  })()
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </motion.div>
     </div>

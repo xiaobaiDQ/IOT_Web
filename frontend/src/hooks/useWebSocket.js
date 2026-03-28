@@ -12,7 +12,7 @@ export default function useWebSocket() {
   const reconnectTimer = useRef(null)
   const pendingDeviceRef = useRef(null)
   const { setConnected, setSubscribedDevice } = useWsStore()
-  const { updateRealtimeData } = useDataStore()
+  const { updateRealtimeData, setLatestAlarm } = useDataStore()
   const { updateDeviceStatusRealtime } = useDeviceStore()
 
   const sendSubscription = useCallback((deviceId) => {
@@ -51,6 +51,8 @@ export default function useWebSocket() {
             updateRealtimeData(msg.device_id, msg.data)
           } else if (msg.type === 'status' && msg.device_id) {
             updateDeviceStatusRealtime(msg.device_id, msg.status)
+          } else if (msg.type === 'alarm' && msg.device_id && msg.alarm) {
+            setLatestAlarm(msg.device_id, msg.alarm)
           }
         } catch {}
       }
@@ -70,7 +72,7 @@ export default function useWebSocket() {
         ws.close()
       }
     } catch {}
-  }, [sendSubscription, setConnected, updateDeviceStatusRealtime, updateRealtimeData])
+  }, [sendSubscription, setConnected, setLatestAlarm, updateDeviceStatusRealtime, updateRealtimeData])
 
   const disconnect = useCallback(() => {
     if (reconnectTimer.current) {

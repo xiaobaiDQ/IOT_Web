@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Optional, Any, Dict
+from typing import Optional, Any, Dict, List
 from uuid import UUID
 from datetime import datetime
 
@@ -14,6 +14,7 @@ class DeviceCreate(BaseModel):
 class DeviceUpdate(BaseModel):
     name: Optional[str] = None
     group_id: Optional[UUID] = None
+    alert_emails: Optional[List[str]] = None
 
 
 class DeviceOut(BaseModel):
@@ -25,6 +26,7 @@ class DeviceOut(BaseModel):
     group_id: Optional[UUID]
     status: str
     shadow: Dict[str, Any]
+    alert_emails: List[str] = []
     last_online: Optional[datetime]
     created_at: datetime
 

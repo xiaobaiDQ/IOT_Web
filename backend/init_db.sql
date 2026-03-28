@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS devices (
     group_id UUID REFERENCES device_groups(id),
     status VARCHAR(10) DEFAULT 'offline',
     shadow JSONB DEFAULT '{}'::jsonb,
+    alert_emails JSONB DEFAULT '[]'::jsonb,
     last_online TIMESTAMP,
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW()
@@ -77,6 +78,39 @@ CREATE TABLE IF NOT EXISTS commands (
 );
 
 CREATE INDEX idx_commands_device_id ON commands(device_id);
+
+-- Alarm Rules
+CREATE TABLE IF NOT EXISTS alarm_rules (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    device_id VARCHAR(100) NOT NULL REFERENCES devices(device_id),
+    key VARCHAR(100) NOT NULL,
+    threshold DOUBLE PRECISION NOT NULL,
+    min_threshold DOUBLE PRECISION,
+    max_threshold DOUBLE PRECISION,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_alarm_rules_device_id ON alarm_rules(device_id);
+CREATE INDEX idx_alarm_rules_key ON alarm_rules(key);
+
+-- Alarm Logs
+CREATE TABLE IF NOT EXISTS alarm_logs (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    device_id VARCHAR(100) NOT NULL REFERENCES devices(device_id),
+    rule_id UUID NOT NULL REFERENCES alarm_rules(id),
+    user_id UUID REFERENCES users(id),
+    value DOUBLE PRECISION NOT NULL,
+    message TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_alarm_logs_device_id ON alarm_logs(device_id);
+CREATE INDEX idx_alarm_logs_rule_id ON alarm_logs(rule_id);
+CREATE INDEX idx_alarm_logs_user_id ON alarm_logs(user_id);
+CREATE INDEX idx_alarm_logs_status ON alarm_logs(status);
+CREATE INDEX idx_alarm_logs_created_at ON alarm_logs(created_at);
 
 -- Logs
 CREATE TABLE IF NOT EXISTS logs (

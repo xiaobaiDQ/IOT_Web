@@ -6,6 +6,7 @@ const useDataStore = create((set, get) => ({
   historyData: [],
   chartData: {},
   commands: [],
+  latestAlarms: {},
 
   updateRealtimeData: (deviceId, data) => {
     set((state) => ({
@@ -20,6 +21,23 @@ const useDataStore = create((set, get) => ({
     set((state) => ({
       realtimeData: { ...state.realtimeData, [deviceId]: data },
     }))
+  },
+
+  setLatestAlarm: (deviceId, alarm) => {
+    set((state) => ({
+      latestAlarms: {
+        ...state.latestAlarms,
+        [deviceId]: alarm,
+      },
+    }))
+  },
+
+  clearLatestAlarm: (deviceId) => {
+    set((state) => {
+      const nextLatestAlarms = { ...state.latestAlarms }
+      delete nextLatestAlarms[deviceId]
+      return { latestAlarms: nextLatestAlarms }
+    })
   },
 
   clearRealtimeData: (deviceId) => {
@@ -61,7 +79,7 @@ const useDataStore = create((set, get) => ({
     } catch {}
   },
 
-  clearData: () => set({ historyData: [], chartData: {}, commands: [] }),
+  clearData: () => set({ historyData: [], chartData: {}, commands: [], latestAlarms: {} }),
 }))
 
 export default useDataStore

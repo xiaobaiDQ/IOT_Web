@@ -55,8 +55,8 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-cyber-bg bg-cyber-grid bg-grid-40">
-      <aside className="hidden md:flex w-60 flex-col border-r border-cyber-border bg-cyber-surface/80 backdrop-blur-xl">
+    <div className="flex h-screen overflow-hidden bg-cyber-bg bg-cyber-grid bg-grid-40">
+      <aside className="hidden md:flex h-screen w-60 shrink-0 flex-col border-r border-cyber-border bg-cyber-surface/80 backdrop-blur-xl">
         {/* Logo */}
         <div className="h-16 flex items-center px-5 border-b border-cyber-border">
           <div className="w-8 h-8 rounded-lg bg-cyber-cyan/10 border border-cyber-cyan/20 flex items-center justify-center mr-3">
@@ -114,7 +114,7 @@ export default function Layout() {
         </div>
       </aside>
 
-      <div className="flex-1 flex min-w-0 flex-col">
+      <div className="flex-1 flex min-w-0 min-h-0 flex-col overflow-hidden">
         <div className="md:hidden sticky top-0 z-30 border-b border-cyber-border bg-cyber-surface/85 backdrop-blur-xl">
           <div className="h-14 px-4 flex items-center justify-between">
             <div className="min-w-0">
@@ -207,16 +207,16 @@ export default function Layout() {
           )}
         </AnimatePresence>
 
-        <main className="flex-1 overflow-auto min-w-0">
-        <motion.div
-          key={location.pathname}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="p-4 sm:p-6"
-        >
-          <Outlet />
-        </motion.div>
+        <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="min-h-full p-4 sm:p-6"
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
     </div>

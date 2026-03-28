@@ -30,6 +30,7 @@ def mqtt_publish(topic: str, payload: str, qos: int = 1):
 async def _handle_device_data(device_id: str, product_key: str, data: dict):
     """Handle incoming device data: save to DB, update shadow, push via WebSocket."""
     from app.database import async_session
+    from app.modules.alarm.service import evaluate_device_data
     from app.modules.data.service import save_device_data
     from app.modules.device.service import update_device_shadow, update_device_status, clear_device_shadow
     from app.modules.log.service import add_log
@@ -54,6 +55,7 @@ async def _handle_device_data(device_id: str, product_key: str, data: dict):
             elif sensor_data:
                 await save_device_data(db, device_id, sensor_data)
                 await update_device_shadow(db, device_id, sensor_data)
+                await evaluate_device_data(db, device_id, sensor_data)
 
             await add_log(db, "data", device_id, None, {
                 "action": "data_received",

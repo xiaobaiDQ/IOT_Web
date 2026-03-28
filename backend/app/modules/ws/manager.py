@@ -67,5 +67,12 @@ class ConnectionManager:
             "status": status,
         })
 
+    async def broadcast_alarm(self, device_id: str, alarm: dict):
+        await self.broadcast_to_device(device_id, {
+            "type": "alarm",
+            "device_id": device_id,
+            "alarm": alarm,
+        })
+
 
 ws_manager = ConnectionManager()

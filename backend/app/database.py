@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy import text
 from sqlalchemy.orm import DeclarativeBase
+import uuid
 from app.config import get_settings
 
 settings = get_settings()
@@ -34,12 +35,30 @@ async def init_db():
         await conn.execute(
             text(
                 """
-                INSERT INTO users (username, email, hashed_password, role, is_active)
-                VALUES (:username, :email, :hashed_password, :role, :is_active)
+                ALTER TABLE devices
+                ADD COLUMN IF NOT EXISTS alert_emails JSONB DEFAULT '[]'::jsonb
+                """
+            )
+        )
+        await conn.execute(
+            text(
+                """
+                ALTER TABLE alarm_rules
+                ADD COLUMN IF NOT EXISTS min_threshold DOUBLE PRECISION,
+                ADD COLUMN IF NOT EXISTS max_threshold DOUBLE PRECISION
+                """
+            )
+        )
+        await conn.execute(
+            text(
+                """
+                INSERT INTO users (id, username, email, hashed_password, role, is_active)
+                VALUES (:id, :username, :email, :hashed_password, :role, :is_active)
                 ON CONFLICT (username) DO NOTHING
                 """
             ),
             {
+                "id": uuid.uuid4(),
                 "username": "admin",
                 "email": "admin@iot.com",
                 "hashed_password": DEFAULT_ADMIN_PASSWORD_HASH,

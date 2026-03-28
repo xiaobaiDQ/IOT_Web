@@ -33,6 +33,12 @@ class LogType(str, enum.Enum):
     operation = "operation"
 
 
+class AlarmLogStatus(str, enum.Enum):
+    pending = "pending"
+    sent = "sent"
+    failed = "failed"
+
+
 # ==================== User ====================
 class User(Base):
     __tablename__ = "users"
@@ -47,6 +53,7 @@ class User(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     devices = relationship("Device", back_populates="owner")
+    alarm_logs = relationship("AlarmLog", back_populates="user")
 
 
 # ==================== Product ====================
@@ -89,6 +96,7 @@ class Device(Base):
     group_id = Column(UUID(as_uuid=True), ForeignKey("device_groups.id"), nullable=True)
     status = Column(SAEnum(DeviceStatus), default=DeviceStatus.offline)
     shadow = Column(JSONB, default=dict)
+    alert_emails = Column(JSONB, default=list)
     last_online = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -98,6 +106,8 @@ class Device(Base):
     group = relationship("DeviceGroup", back_populates="devices")
     data_records = relationship("DeviceData", back_populates="device")
     commands = relationship("Command", back_populates="device")
+    alarm_rules = relationship("AlarmRule", back_populates="device")
+    alarm_logs = relationship("AlarmLog", back_populates="device")
 
 
 # ==================== Device Data ====================
@@ -137,3 +147,37 @@ class Log(Base):
     user_id = Column(UUID(as_uuid=True), nullable=True)
     content = Column(JSONB, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+# ==================== Alarm Rule ====================
+class AlarmRule(Base):
+    __tablename__ = "alarm_rules"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    device_id = Column(String(100), ForeignKey("devices.device_id"), nullable=False, index=True)
+    key = Column(String(100), nullable=False, index=True)
+    threshold = Column(Float, nullable=False)
+    min_threshold = Column(Float, nullable=True)
+    max_threshold = Column(Float, nullable=True)
+    enabled = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+    device = relationship("Device", back_populates="alarm_rules")
+
+
+# ==================== Alarm Log ====================
+class AlarmLog(Base):
+    __tablename__ = "alarm_logs"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    device_id = Column(String(100), ForeignKey("devices.device_id"), nullable=False, index=True)
+    rule_id = Column(UUID(as_uuid=True), ForeignKey("alarm_rules.id"), nullable=False, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True, index=True)
+    value = Column(Float, nullable=False)
+    message = Column(Text, nullable=False)
+    status = Column(SAEnum(AlarmLogStatus), default=AlarmLogStatus.pending, nullable=False, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+    device = relationship("Device", back_populates="alarm_logs")
+    rule = relationship("AlarmRule")
+    user = relationship("User", back_populates="alarm_logs")

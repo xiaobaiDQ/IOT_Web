@@ -64,15 +64,15 @@ function ProductFormModal({ product, onClose, onSaved }) {
         transition={{ duration: 0.25 }}
         className="glass-card w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-glow-cyan-lg"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-cyber-border">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-cyber-border">
           <h2 className="text-lg font-bold text-cyber-text">{isEdit ? '编辑产品' : '创建产品'}</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg border border-transparent hover:border-cyber-cyan/20 text-cyber-dim hover:text-cyber-cyan transition-all">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-cyber-muted mb-1.5 uppercase tracking-wider">产品名称</label>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="cyber-input" required />
@@ -101,15 +101,15 @@ function ProductFormModal({ product, onClose, onSaved }) {
             </div>
             <div className="space-y-2">
               {form.properties.map((prop, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <input placeholder="key" value={prop.key} onChange={(e) => updateProperty(idx, 'key', e.target.value)} className="cyber-input text-xs py-1.5 flex-1" />
-                  <input placeholder="名称" value={prop.name} onChange={(e) => updateProperty(idx, 'name', e.target.value)} className="cyber-input text-xs py-1.5 flex-1" />
-                  <select value={prop.type} onChange={(e) => updateProperty(idx, 'type', e.target.value)} className="cyber-select text-xs">
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-2 items-center">
+                  <input placeholder="key" value={prop.key} onChange={(e) => updateProperty(idx, 'key', e.target.value)} className="cyber-input text-xs py-1.5 w-full" />
+                  <input placeholder="名称" value={prop.name} onChange={(e) => updateProperty(idx, 'name', e.target.value)} className="cyber-input text-xs py-1.5 w-full" />
+                  <select value={prop.type} onChange={(e) => updateProperty(idx, 'type', e.target.value)} className="cyber-select text-xs w-full sm:w-auto">
                     <option value="number">number</option>
                     <option value="boolean">boolean</option>
                     <option value="string">string</option>
                   </select>
-                  <button type="button" onClick={() => removeProperty(idx)} className="p-1 text-cyber-dim hover:text-cyber-red transition-colors">
+                  <button type="button" onClick={() => removeProperty(idx)} className="p-2 sm:p-1 text-cyber-dim hover:text-cyber-red transition-colors justify-self-start sm:justify-self-auto">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -130,15 +130,15 @@ function ProductFormModal({ product, onClose, onSaved }) {
             </div>
             <div className="space-y-2">
               {form.actions.map((act, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <input placeholder="key" value={act.key} onChange={(e) => updateAction(idx, 'key', e.target.value)} className="cyber-input text-xs py-1.5 flex-1" />
-                  <input placeholder="名称" value={act.name} onChange={(e) => updateAction(idx, 'name', e.target.value)} className="cyber-input text-xs py-1.5 flex-1" />
-                  <select value={act.type} onChange={(e) => updateAction(idx, 'type', e.target.value)} className="cyber-select text-xs">
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-2 items-center">
+                  <input placeholder="key" value={act.key} onChange={(e) => updateAction(idx, 'key', e.target.value)} className="cyber-input text-xs py-1.5 w-full" />
+                  <input placeholder="名称" value={act.name} onChange={(e) => updateAction(idx, 'name', e.target.value)} className="cyber-input text-xs py-1.5 w-full" />
+                  <select value={act.type} onChange={(e) => updateAction(idx, 'type', e.target.value)} className="cyber-select text-xs w-full sm:w-auto">
                     <option value="boolean">boolean</option>
                     <option value="number">number</option>
                     <option value="string">string</option>
                   </select>
-                  <button type="button" onClick={() => removeAction(idx)} className="p-1 text-cyber-dim hover:text-cyber-red transition-colors">
+                  <button type="button" onClick={() => removeAction(idx)} className="p-2 sm:p-1 text-cyber-dim hover:text-cyber-red transition-colors justify-self-start sm:justify-self-auto">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -146,9 +146,9 @@ function ProductFormModal({ product, onClose, onSaved }) {
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="cyber-btn text-xs px-4 py-2">取消</button>
-            <button type="submit" disabled={saving} className="cyber-btn-solid text-xs px-4 py-2 flex items-center">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
+            <button type="button" onClick={onClose} className="cyber-btn text-xs px-4 py-2 w-full sm:w-auto">取消</button>
+            <button type="submit" disabled={saving} className="cyber-btn-solid text-xs px-4 py-2 flex items-center justify-center w-full sm:w-auto">
               <Save className="w-3.5 h-3.5 mr-1.5" />
               {saving ? '保存中...' : '保存'}
             </button>
@@ -185,14 +185,14 @@ export default function AdminProductsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-cyber-text tracking-wide">产品管理</h1>
-          <p className="text-sm text-cyber-muted mt-1">管理产品模型与属性定义</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-cyber-text tracking-wide">产品管理</h1>
+          <p className="text-xs sm:text-sm text-cyber-muted mt-1">管理产品模型与属性定义</p>
         </div>
         <button
           onClick={() => setModal({ open: true, product: null })}
-          className="cyber-btn-solid flex items-center text-sm"
+          className="cyber-btn-solid flex items-center justify-center text-sm w-full sm:w-auto"
         >
           <Plus className="w-4 h-4 mr-1.5" /> 创建产品
         </button>
